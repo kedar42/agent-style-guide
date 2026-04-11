@@ -5,37 +5,61 @@
 Dark themes can't use shadows for elevation (shadows are invisible on dark). Instead, use **lightness stepping** — higher surfaces are lighter.
 
 ```
-L 0.13  ██████████  Background (base canvas)
-L 0.15  ██████████  Sidebar, navigation panels
-L 0.18  ██████████  Cards, primary content surfaces
-L 0.22  ██████████  Elevated: dropdowns, popovers, modals
-L 0.25  ──────────  Borders, dividers
+#121212  ██████████  Body (base canvas)
+#1a1a1a  ██████████  Cards, primary content surfaces
+#252525  ██████████  Elevated: hover states, dropdowns, popovers
+#333333  ──────────  Borders, dividers
 ```
 
-Each step is 0.03-0.05 lightness apart. This matches Material Design 3's tonal surface container system.
+Each step provides enough contrast to distinguish surfaces without being jarring.
 
-## Surface tinting
+## No surface tinting
 
-Non-background surfaces carry trace chroma (0.005-0.01) at the accent hue. This:
-
-- Creates visual warmth without being obviously colored
-- Ties surfaces to the accent system
-- Prevents the "flat gray spreadsheet" look
-
-Background itself stays achromatic — tinting the base canvas would shift the entire perceived color balance.
+Surfaces are pure neutral gray — no warm or cool hue tinting. Color comes from the accent system on interactive elements (buttons, links, active states), not from background surfaces. This keeps the UI clean and lets the accent color pop.
 
 ## Borders
 
-Borders at `oklch(0.25 0.01 18)` — slightly lighter than elevated surfaces, with trace accent tint. They should be subtle separators, not prominent frames.
+Borders at `#333333` — slightly lighter than elevated surfaces. They should be subtle separators, not prominent frames.
 
-Avoid thick borders. 1px with the token color is sufficient. If more separation is needed, increase the lightness gap between adjacent surfaces rather than thickening borders.
+Avoid thick borders. 1px is sufficient. If more separation is needed, increase the lightness gap between adjacent surfaces rather than thickening borders.
 
-## Glass effects (future)
+## Frosted glass
 
-When a page has scrollable content behind a fixed surface (header, sidebar), glass treatment is appropriate:
+When a page has scrollable content behind a fixed surface (header, sidebar, navbar), glass treatment is applied:
 
-- Semi-transparent background (60-70% opacity)
-- `backdrop-filter: blur(20px) saturate(1.4)`
-- Specular inset shadow: `inset 0 1px 0 0 oklch(1 0 0 / 0.08)`
+### Dark mode
+- Background: `rgba(26, 26, 26, 0.55)` — semi-transparent surface
+- Border: `rgba(255, 255, 255, 0.06)` — faint white edge
+- Blur: `backdrop-filter: blur(16px)`
 
-Only apply when there is actual content to see through. Glass over a static same-color background is pointless.
+### Light mode
+- Background: `rgba(255, 255, 255, 0.65)` — semi-transparent white
+- Border: `rgba(0, 0, 0, 0.08)` — faint dark edge
+- Blur: `backdrop-filter: blur(12px)`
+
+### When to apply glass
+
+- Fixed headers, navbars, and sidebars that content scrolls behind
+- Only when there is actual content to see through — glass over a static same-color background is pointless
+- Do not add glass to placeholder or empty pages
+
+### Implementation (Mantine)
+
+Glass styles are applied via the theme `components` API:
+
+```ts
+const glass = {
+  background: 'var(--glass-bg)',
+  borderColor: 'var(--glass-border)',
+  backdropFilter: 'var(--glass-blur)',
+  WebkitBackdropFilter: 'var(--glass-blur)',
+}
+
+// In createTheme:
+components: {
+  Card: { styles: { root: glass } },
+  AppShell: { styles: { header: glass, navbar: glass } },
+}
+```
+
+CSS variables are set per color scheme via `cssVariablesResolver`.

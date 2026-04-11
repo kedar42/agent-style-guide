@@ -1,61 +1,70 @@
 # Color Palette
 
-All colors use OKLCH. This gives perceptually uniform lightness and lets us shift hue/chroma independently.
+## Accent
 
-## Accent hue
+Coral/crimson red — reads as technical/infrastructure, not playful. Used as primary in dark mode; light mode uses near-black primary.
 
-**Hue 18** (warm crimson) — sits between WireGuard red (~25) and pure red (0). Reads as technical/infrastructure, not playful.
+### Accent scale (10 shades)
+
+| Index | Hex       | Usage                              |
+| ----- | --------- | ---------------------------------- |
+| 0     | `#ffe8ea` | Lightest tint                      |
+| 1     | `#ffc9cd` |                                    |
+| 2     | `#ffa3a9` |                                    |
+| 3     | `#ff7a83` |                                    |
+| 4     | `#ff5a65` | Light mode accent text             |
+| 5     | `#fd4654` | Default filled (light mode)        |
+| 6     | `#f03a48` | Primary shade (light mode)         |
+| 7     | `#d6303f` |                                    |
+| 8     | `#bc2835` | Primary shade (dark mode)          |
+| 9     | `#9e1f2b` | Darkest                            |
+
+### Primary switching
+
+Primary color switches per color scheme:
+
+- **Light mode**: near-black (Mantine `dark` color) — dark buttons on light bg
+- **Dark mode**: accent (coral) — colored buttons on dark bg
+
+Implemented via Mantine `virtualColor`.
 
 ## Dark theme tokens
 
-### Backgrounds (tonal surface scale)
+### Surface scale (achromatic, no warm tinting)
 
-Follows Material Design 3 tonal surface containers. Each step is ~0.05-0.07 lightness apart.
+Surfaces are pure neutral — no chroma, no hue tinting. Warmth comes from the accent color on interactive elements, not from surface tints.
 
-| Role        | Value                    | L     | Notes                          |
-| ----------- | ------------------------ | ----- | ------------------------------ |
-| Background  | `oklch(0.13 0 0)`       | 0.13  | Base canvas, OLED-safe         |
-| Sidebar     | `oklch(0.15 0.005 18)`  | 0.15  | Between bg and card            |
-| Card        | `oklch(0.18 0.005 18)`  | 0.18  | Primary surface                |
-| Elevated    | `oklch(0.22 0.01 18)`   | 0.22  | Secondary, muted, accent fills |
-| Border      | `oklch(0.25 0.01 18)`   | 0.25  | Separators, input borders      |
-
-Background is achromatic (no chroma). Surfaces pick up trace chroma (0.005-0.01) at the accent hue for warmth.
+| Role       | Hex       | Mantine `dark[]` | Notes                                    |
+| ---------- | --------- | ----------------- | ---------------------------------------- |
+| Body       | `#121212` | dark[7]           | OLED-safe, avoids smearing               |
+| Cards      | `#1a1a1a` | dark[6]           | Elevated surfaces                        |
+| Hover      | `#252525` | dark[5]           | Hover/active surfaces                    |
+| Borders    | `#333333` | dark[4]           | Separators, input borders                |
+| —          | `#585858` | dark[3]           |                                          |
+| Dimmed     | `#7a7a7a` | dark[2]           | Dimmed/disabled text                     |
+| Mid text   | `#ababab` | dark[1]           | Medium-emphasis text                     |
+| Text       | `#d5d5d5` | dark[0]           | High-emphasis text (87% white equiv)     |
 
 ### Text
 
-| Role            | Value              | L    | Notes                                |
-| --------------- | ------------------ | ---- | ------------------------------------ |
-| Primary text    | `oklch(0.93 0 0)`  | 0.93 | Body, headings — not pure white      |
-| Muted text      | `oklch(0.65 0 0)`  | 0.65 | Captions, descriptions, placeholders |
+| Role            | Hex       | Notes                                         |
+| --------------- | --------- | --------------------------------------------- |
+| Primary text    | `#d5d5d5` | Body, headings — not pure white               |
+| Muted text      | `#7a7a7a` | Captions, descriptions, placeholders          |
 
-Text is always achromatic. Never use `oklch(1 0 0)` (pure white) for body text — it causes halation on dark backgrounds. The 0.93 value matches Material Design's 87% white recommendation.
+Text is always achromatic. Never use pure white (`#ffffff`) for body text — it causes halation on dark backgrounds. `#d5d5d5` matches Material Design's 87% white recommendation.
 
-### Accent colors
+## Light theme
 
-| Role                | Value                   | L    | C    | Notes                    |
-| ------------------- | ----------------------- | ---- | ---- | ------------------------ |
-| Primary             | `oklch(0.72 0.17 18)`  | 0.72 | 0.17 | Buttons, links, active   |
-| Primary foreground  | `oklch(0.13 0.01 18)`  | 0.13 | 0.01 | Text on primary bg       |
-| Ring / focus        | `oklch(0.65 0.17 18)`  | 0.65 | 0.17 | Focus rings, outlines    |
-| Destructive         | `oklch(0.65 0.15 25)`  | 0.65 | 0.15 | Error, delete actions    |
-
-Chroma is kept at 0.15-0.17 to avoid vibration against dark surfaces. Small elements (icons, badges) can go up to 0.20.
-
-## Light theme tokens
-
-Light theme uses the same hue 18 for accents but inverts the scale. Primary goes darker (`oklch(0.45 0.2 18)`) for contrast on white backgrounds. Surface tokens stay achromatic.
+Light theme inverts: white/light gray backgrounds, near-black text. The accent color darkens for contrast on white surfaces. Surface tokens stay achromatic.
 
 ## OLED guidelines
 
-Why not pure black (`oklch(0 0 0)`)?
+Why not pure black (`#000000`)?
 
 - OLED pixels take several ms to transition from fully off to on
 - This causes visible "black smearing" during scroll
-- `oklch(0.13 0 0)` keeps pixels barely energized — avoids smearing while retaining ~90% of OLED battery savings
-- Reference: Material Design 2 uses `#121212` (approx L=0.14), Apple iOS uses true black for base but `#1c1c1e` (L=0.17) for elevated
+- `#121212` keeps pixels barely energized — avoids smearing while retaining ~99.7% of OLED battery savings
+- Pure black + pure white pairs create excessive contrast causing eye strain
 
-Source guidelines:
-- Material Design 2: dark theme surface `#121212`, text at 87%/60%/38% white
-- Material Design 3: tonal surface scale at tones 6/10/12/17/22
-- Apple HIG: two-tier base/elevated system
+Reference: Material Design 2 uses `#121212` as dark surface, text at 87%/60%/38% white.
